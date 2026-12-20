@@ -26,7 +26,16 @@ if ( ! minimal_elementor_location( 'single' ) ) :
 				</header>
 
 				<?php if ( has_post_thumbnail() ) : ?>
-					<figure class="entry-thumbnail"><?php the_post_thumbnail( 'large' ); ?></figure>
+					<figure class="entry-thumbnail"><?php
+					// Meestal het grootste element in beeld (LCP): direct en met voorrang laden.
+					the_post_thumbnail(
+						'large',
+						array(
+							'loading'       => 'eager',
+							'fetchpriority' => 'high',
+						)
+					);
+					?></figure>
 				<?php endif; ?>
 
 				<div class="entry-content">

@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MINIMAL_ELEMENTOR_VERSION', '1.0.0' );
+define( 'MINIMAL_ELEMENTOR_VERSION', '1.1.0' );
 
 if ( ! isset( $content_width ) ) {
 	$content_width = 1140;
@@ -26,7 +26,6 @@ function minimal_elementor_setup() {
 	add_theme_support( 'post-thumbnails' );
 	add_theme_support( 'responsive-embeds' );
 	add_theme_support( 'align-wide' );
-	add_theme_support( 'wp-block-styles' );
 	add_theme_support( 'customize-selective-refresh-widgets' );
 	add_theme_support(
 		'html5',
@@ -56,28 +55,72 @@ add_action( 'after_setup_theme', 'minimal_elementor_setup' );
 
 /**
  * Stijlen en scripts laden.
+ *
+ * - base.css (~3 KB geminificeerd) wordt inline in de <head> gezet:
+ *   geen extra, render-blokkerend verzoek.
+ * - content.css (~2 KB) komt er alleen bij op pagina's die niet met
+ *   Elementor zijn gebouwd (blog, archief, zoeken, 404, gewone pagina's).
+ * - Het menuscript wordt alleen geladen als de thema-header met menu
+ *   daadwerkelijk wordt getoond.
  */
 function minimal_elementor_assets() {
-	wp_enqueue_style(
-		'minimal-elementor',
-		get_template_directory_uri() . '/assets/css/theme.css',
-		array(),
-		MINIMAL_ELEMENTOR_VERSION
-	);
+	wp_register_style( 'minimal-elementor', false, array(), MINIMAL_ELEMENTOR_VERSION );
+	wp_enqueue_style( 'minimal-elementor' );
+	wp_add_inline_style( 'minimal-elementor', minimal_elementor_inline_css( 'base.css' ) );
 
-	wp_enqueue_script(
-		'minimal-elementor-navigation',
-		get_template_directory_uri() . '/assets/js/navigation.js',
-		array(),
-		MINIMAL_ELEMENTOR_VERSION,
-		array( 'strategy' => 'defer', 'in_footer' => true )
-	);
+	if ( ! ( is_singular() && minimal_elementor_is_built_with_elementor() ) ) {
+		wp_add_inline_style( 'minimal-elementor', minimal_elementor_inline_css( 'content.css' ) );
+	}
 
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );
 	}
 }
 add_action( 'wp_enqueue_scripts', 'minimal_elementor_assets' );
+
+/**
+ * Leest een CSS-bestand en geeft een geminificeerde versie terug.
+ * Het resultaat wordt gecachet in een transient zolang het bestand niet wijzigt.
+ *
+ * @param string $file Bestandsnaam in assets/css.
+ * @return string
+ */
+function minimal_elementor_inline_css( $file ) {
+	$path = get_template_directory() . '/assets/css/' . $file;
+	if ( ! is_readable( $path ) ) {
+		return '';
+	}
+	$key    = 'minimal_elementor_css_' . md5( $file . filemtime( $path ) . MINIMAL_ELEMENTOR_VERSION );
+	$cached = get_transient( $key );
+	if ( false !== $cached ) {
+		return $cached;
+	}
+	$css = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	$css = preg_replace( '#/\*.*?\*/#s', '', $css );
+	$css = preg_replace( '/\s+/', ' ', $css );
+	$css = preg_replace( '/\s*([{}:;,>])\s*/', '$1', $css );
+	$css = str_replace( ';}', '}', trim( $css ) );
+	set_transient( $key, $css, WEEK_IN_SECONDS );
+	return $css;
+}
+
+/**
+ * Het (piepkleine) menuscript inline in de footer zetten, alleen wanneer
+ * de thema-header met een hoofdmenu wordt getoond.
+ */
+function minimal_elementor_nav_script() {
+	if ( ! has_nav_menu( 'primary' ) || is_page_template( 'templates/template-canvas.php' ) ) {
+		return;
+	}
+	if ( function_exists( 'elementor_location_exits' ) && elementor_location_exits( 'header', true ) ) {
+		return;
+	}
+	$path = get_template_directory() . '/assets/js/navigation.js';
+	if ( is_readable( $path ) ) {
+		wp_print_inline_script_tag( (string) file_get_contents( $path ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	}
+}
+add_action( 'wp_footer', 'minimal_elementor_nav_script', 20 );
 
 /**
  * Widgetgebied voor de footer (alleen gebruikt als er geen Elementor-footer is).
@@ -157,7 +200,9 @@ add_filter( 'body_class', 'minimal_elementor_body_classes' );
  * @return bool
  */
 function minimal_elementor_is_built_with_elementor( $post_id = null ) {
-	$post_id = $post_id ? $post_id : get_the_ID();
+	if ( ! $post_id ) {
+		$post_id = is_singular() ? get_queried_object_id() : get_the_ID();
+	}
 	if ( ! $post_id || ! did_action( 'elementor/loaded' ) ) {
 		return false;
 	}
@@ -174,3 +219,5 @@ if ( ! function_exists( 'wp_body_open' ) ) {
 }
 
 require get_template_directory() . '/inc/template-tags.php';
+require get_template_directory() . '/inc/performance.php';
+require get_template_directory() . '/inc/seo.php';

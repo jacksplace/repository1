@@ -126,44 +126,6 @@ p, ul, ol, blockquote, pre, table { margin: 0 0 1.25em; }
 	}
 }
 
-/* Inhoud ------------------------------------------------------------------ */
-.page-header { margin-bottom: 40px; }
-.entry-header { margin-bottom: 30px; }
-.entry-title { font-size: clamp(1.75rem, 4vw, 2.5rem); }
-.entry-title a { text-decoration: none; color: inherit; }
-.entry-meta { color: var(--me-color-muted); font-size: .9rem; }
-.entry-thumbnail img { width: 100%; display: block; }
-.entry-content > *:last-child { margin-bottom: 0; }
-.entry-footer { margin-top: 40px; }
-
-.alignwide { max-width: calc(var(--me-narrow) + 200px); margin-inline: auto; }
-.alignfull { width: 100vw; max-width: 100vw; margin-inline: calc(50% - 50vw); }
-.alignleft { float: left; margin: 0 1.5em 1em 0; }
-.alignright { float: right; margin: 0 0 1em 1.5em; }
-.aligncenter { display: block; margin-inline: auto; }
-.wp-caption-text, figcaption { color: var(--me-color-muted); font-size: .875rem; }
-
-blockquote { border-left: 3px solid var(--me-color-accent); padding-left: 1.25em; font-style: italic; }
-pre { overflow-x: auto; padding: 1em; background: #f6f6f6; }
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: .5em; border-bottom: 1px solid var(--me-color-border); text-align: left; }
-
-/* Overzichten ------------------------------------------------------------- */
-.post-list { display: grid; gap: 48px; }
-.post-card { display: grid; gap: 24px; }
-@media (min-width: 768px) {
-	.post-card.has-post-thumbnail { grid-template-columns: 280px 1fr; }
-}
-.post-card__thumb img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.post-card .entry-title { font-size: 1.5rem; margin-bottom: .3em; }
-
-.navigation.pagination,
-.post-navigation { margin-top: 60px; }
-.nav-links { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
-.pagination .nav-links { justify-content: center; }
-.page-numbers { padding: 4px 10px; text-decoration: none; }
-.page-numbers.current { font-weight: 700; }
-
 /* Formulieren ------------------------------------------------------------- */
 input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
 textarea, select {
@@ -179,14 +141,6 @@ button, input[type="submit"] {
 }
 .search-form { display: flex; gap: 8px; }
 .search-form label { flex: 1; }
-
-/* Reacties ---------------------------------------------------------------- */
-.comments-area { margin-block: 60px; padding-top: 40px; border-top: 1px solid var(--me-color-border); }
-.comment-list { list-style: none; padding: 0; }
-.comment-list .children { list-style: none; padding-left: 24px; }
-.comment-body { padding: 20px 0; border-bottom: 1px solid var(--me-color-border); }
-.comment-meta { font-size: .9rem; color: var(--me-color-muted); }
-.comment-author .avatar { float: left; margin-right: 12px; border-radius: 50%; }
 
 /* Footer ------------------------------------------------------------------ */
 .site-footer {

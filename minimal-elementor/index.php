@@ -14,7 +14,9 @@ get_header();
 if ( ! minimal_elementor_location( 'archive' ) ) :
 	?>
 	<div class="container content-area">
-		<?php if ( is_home() && ! is_front_page() ) : ?>
+		<?php if ( is_home() && is_front_page() ) : ?>
+			<h1 class="screen-reader-text"><?php bloginfo( 'name' ); ?></h1>
+		<?php elseif ( is_home() ) : ?>
 			<header class="page-header"><h1 class="page-title"><?php single_post_title(); ?></h1></header>
 		<?php elseif ( is_archive() ) : ?>
 			<header class="page-header">
