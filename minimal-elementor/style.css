@@ -1,17 +1,21 @@
 /*
 Theme Name:        Minimal Elementor
 Theme URI:         https://jacksdesign.nl
+Template:          hello-elementor
 Author:            Jacks Design
 Author URI:        https://jacksdesign.nl
-Description:       Een lichtgewicht, minimalistisch thema gebouwd als schone basis voor Elementor. Ondersteunt de Elementor Theme Builder (header, footer, single, archive), bevat een lege "Canvas" en "Volledige breedte" paginasjabloon en laadt vrijwel geen eigen CSS of JavaScript.
-Version:           1.1.0
+Description:       Child theme van Hello Elementor, geoptimaliseerd voor snelheid en SEO. Zet de CSS van Hello inline (geen render-blokkerende bestanden), laadt geen Gutenberg-CSS op Elementor-pagina's, ruimt WordPress op en voegt meta description, Open Graph en schema.org toe. Vereist het thema Hello Elementor.
+Version:           2.0.0
 Requires at least: 6.0
-Tested up to:      6.7
+Tested up to:      6.9
 Requires PHP:      7.4
-License:           GNU General Public License v2 or later
-License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+License:           GNU General Public License v3 or later
+License URI:       https://www.gnu.org/licenses/gpl-3.0.html
 Text Domain:       minimal-elementor
-Tags:              one-column, custom-logo, custom-menu, featured-images, full-width-template, threaded-comments, translation-ready, blog
+Tags:              one-column, custom-logo, custom-menu, featured-images, full-width-template, threaded-comments, translation-ready
 */
 
-/* De stijlen staan in assets/css/base.css (altijd, inline) en assets/css/content.css (alleen buiten Elementor). */
+/*
+ * Eigen CSS kun je hieronder toevoegen. Wordt deze stylesheet leeg gelaten,
+ * dan laadt het thema hem niet (geen extra verzoek).
+ */

@@ -1,6 +1,6 @@
 <?php
 /**
- * Snelheidsoptimalisaties.
+ * Snelheidsoptimalisaties bovenop Hello Elementor.
  *
  * Alles hieronder kan per onderdeel worden uitgezet met de filter
  * `minimal_elementor_performance`, bijvoorbeeld in een child theme:
@@ -34,6 +34,8 @@ function minimal_elementor_perf_options() {
 				'block_css_on_demand'      => true, // Alleen CSS laden van blokken die echt gebruikt worden.
 				'no_block_css_elementor'   => true, // Geen Gutenberg-CSS op Elementor-pagina's.
 				'disable_xmlrpc'           => true, // XML-RPC uit (sneller en veiliger).
+				'inline_hello_css'         => true, // CSS van Hello inline i.p.v. 3 render-blokkerende bestanden.
+				'skip_unused_hello_css'    => true, // Header/footer-CSS van Hello weglaten als Elementor Pro die vervangt.
 			)
 		);
 	}
@@ -115,6 +117,73 @@ function minimal_elementor_dequeue_block_css() {
 add_action( 'wp_enqueue_scripts', 'minimal_elementor_dequeue_block_css', 100 );
 // WordPress voegt global-styles in de footer opnieuw toe; ook daar weghalen.
 add_action( 'wp_footer', 'minimal_elementor_dequeue_block_css', 2 );
+
+/**
+ * CSS van Hello Elementor optimaliseren.
+ *
+ * Hello laadt drie losse, render-blokkerende CSS-bestanden (reset, theme en
+ * header-footer, samen ~19 KB). Die worden hier vervangen door één inline
+ * <style>-blok, zodat de browser direct kan beginnen met tekenen.
+ * De header/footer-CSS van Hello wordt helemaal weggelaten wanneer Elementor
+ * Pro zowel de header als de footer levert.
+ */
+function minimal_elementor_optimize_hello_css() {
+	$o = minimal_elementor_perf_options();
+	if ( ! $o['inline_hello_css'] && ! $o['skip_unused_hello_css'] ) {
+		return;
+	}
+
+	$styles  = wp_styles();
+	$handles = array( 'hello-elementor', 'hello-elementor-theme-style', 'hello-elementor-header-footer' );
+	$css     = '';
+
+	foreach ( $handles as $handle ) {
+		if ( ! wp_style_is( $handle, 'enqueued' ) || empty( $styles->registered[ $handle ]->src ) ) {
+			continue;
+		}
+
+		if ( 'hello-elementor-header-footer' === $handle && $o['skip_unused_hello_css'] && minimal_elementor_pro_replaces_header_footer() ) {
+			wp_dequeue_style( $handle );
+			continue;
+		}
+
+		if ( ! $o['inline_hello_css'] ) {
+			continue;
+		}
+
+		// URL van het bestand omzetten naar een pad binnen het parent theme.
+		$src  = strtok( $styles->registered[ $handle ]->src, '?' );
+		$base = get_template_directory_uri();
+		if ( 0 !== strpos( $src, $base ) ) {
+			continue;
+		}
+		$file = get_template_directory() . substr( $src, strlen( $base ) );
+		$part = minimal_elementor_minify_css_file( $file );
+		if ( '' === $part ) {
+			continue; // Bestand niet leesbaar: het gewone bestand laten laden.
+		}
+		$css .= $part;
+		wp_dequeue_style( $handle );
+	}
+
+	if ( '' !== $css ) {
+		wp_register_style( 'hello-elementor-inline', false, array(), MINIMAL_ELEMENTOR_VERSION );
+		wp_enqueue_style( 'hello-elementor-inline' );
+		wp_add_inline_style( 'hello-elementor-inline', $css );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'minimal_elementor_optimize_hello_css', 20 );
+
+/**
+ * Levert Elementor Pro (Theme Builder) zowel de header als de footer?
+ *
+ * @return bool
+ */
+function minimal_elementor_pro_replaces_header_footer() {
+	return function_exists( 'elementor_location_exits' )
+		&& elementor_location_exits( 'header', true )
+		&& elementor_location_exits( 'footer', true );
+}
 
 /**
  * Snelle standaardinstellingen voor Elementor, alleen gezet bij het activeren

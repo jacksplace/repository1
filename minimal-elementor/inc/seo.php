@@ -40,6 +40,18 @@ function minimal_elementor_seo_enabled() {
 }
 
 /**
+ * Hello Elementor zet zelf een meta description (alleen als er een
+ * samenvatting is). Uitzetten wanneer dit thema of een SEO-plugin de
+ * description verzorgt, zodat er nooit een dubbele description ontstaat.
+ */
+add_filter(
+	'hello_elementor_description_meta_tag',
+	static function ( $enabled ) {
+		return ( minimal_elementor_seo_enabled() || minimal_elementor_has_seo_plugin() ) ? false : $enabled;
+	}
+);
+
+/**
  * Maakt platte tekst van maximaal $length tekens.
  *
  * @param string $text   Tekst of HTML.
@@ -300,3 +312,22 @@ function minimal_elementor_robots( $robots ) {
 	return $robots;
 }
 add_filter( 'wp_robots', 'minimal_elementor_robots' );
+
+/**
+ * Uitgelichte afbeeldingen in overzichten (blog, archief, zoeken) zonder
+ * alt-tekst krijgen de titel van het bericht als alt-tekst. Hello zet die
+ * afbeeldingen in een link; zonder alt heeft die link geen naam, wat slecht
+ * is voor toegankelijkheid en voor SEO.
+ *
+ * @param array        $attr       Attributen.
+ * @param WP_Post      $attachment Bijlage.
+ * @param string|int[] $size       Formaat.
+ * @return array
+ */
+function minimal_elementor_thumbnail_alt( $attr, $attachment, $size ) {
+	if ( '' === trim( (string) ( $attr['alt'] ?? '' ) ) && ! is_singular() && in_the_loop() ) {
+		$attr['alt'] = wp_strip_all_tags( get_the_title() );
+	}
+	return $attr;
+}
+add_filter( 'wp_get_attachment_image_attributes', 'minimal_elementor_thumbnail_alt', 10, 3 );
